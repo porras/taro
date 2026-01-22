@@ -32,4 +32,20 @@ describe Taro::Types::ObjectType do
 
     expect(nested.new({ qux: { foo: 'FOO' } }).coerce_response).to eq(qux: { foo: 'FOO', bar: nil })
   end
+
+  describe 'nullable field with default' do
+    before do
+      stub_const('UpdateType', Class.new(Taro::Types::ObjectType) do
+        field :foo, type: 'String', null: true, default: 'Hello!'
+      end)
+    end
+
+    it 'allows the null when explicitly passed' do
+      expect(UpdateType.new({foo: nil}).coerce_input).to eq(foo: nil)
+    end
+
+    it 'adds the default when omitted' do
+      expect(UpdateType.new({}).coerce_input).to eq(foo: 'Hello!')
+    end
+  end
 end
