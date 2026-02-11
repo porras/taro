@@ -29,6 +29,8 @@ class Taro::Types::FieldDef
   def validate
     validate_name
     validate_null
+    validate_required
+    validate_required_default_conflict
     validate_type_key
   end
 
@@ -41,6 +43,23 @@ class Taro::Types::FieldDef
   def validate_null
     [true, false].include?(attributes[:null]) || raise(Taro::ArgumentError, <<~MSG)
       null has to be specified as true or false for field #{name} at #{defined_at}"
+    MSG
+  end
+
+  def validate_required
+    req = attributes[:required]
+    return if req.nil? || [true, false].include?(req)
+
+    raise(Taro::ArgumentError, <<~MSG)
+      required has to be specified as true or false for field #{name} at #{defined_at}
+    MSG
+  end
+
+  def validate_required_default_conflict
+    return unless attributes[:required] && attributes.key?(:default)
+
+    raise(Taro::ArgumentError, <<~MSG)
+      required: true cannot be combined with a default for field #{name} at #{defined_at}
     MSG
   end
 

@@ -27,6 +27,18 @@ describe Taro::Types::FieldValidation do
     end
   end
 
+  describe 'with required' do
+    let(:field) { F.new(name: :foo, type: S::StringType, null: false, required: true) }
+
+    it 'raises InputError for missing required input' do
+      expect { field.send(:validate_required_and_ok!, true) }.to raise_error(Taro::InputError, /required/)
+    end
+
+    it 'raises ResponseError for missing required response' do
+      expect { field.send(:validate_required_and_ok!, false) }.to raise_error(Taro::ResponseError, /required/)
+    end
+  end
+
   describe 'with enum' do
     let(:field) { F.new(name: :upcase, type: S::StringType, null: false, enum: %w[A B]) }
 

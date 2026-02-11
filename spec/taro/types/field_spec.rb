@@ -68,4 +68,53 @@ describe Taro::Types::Field do
       end.to raise_error(Taro::ResponseError, /No such method or resolver `:foo`/)
     end
   end
+
+  describe '#value_for_input' do
+    it 'returns coerced value when key is present' do
+      field = described_class.new(name: :foo, type: S::StringType, null: false)
+      expect(field.value_for_input({ foo: 'bar' })).to eq('bar')
+    end
+
+    it 'detects key presence with string keys' do
+      field = described_class.new(name: :foo, type: S::StringType, null: false, required: true)
+      expect(field.value_for_input({ 'foo' => 'bar' })).to eq('bar')
+    end
+
+    it 'raises when required field key is missing' do
+      field = described_class.new(name: :foo, type: S::StringType, null: false, required: true)
+      expect { field.value_for_input({}) }.to raise_error(Taro::InputError, /required/)
+    end
+
+    it 'raises when required field and object is nil' do
+      field = described_class.new(name: :foo, type: S::StringType, null: false, required: true)
+      expect { field.value_for_input(nil) }.to raise_error(Taro::InputError, /required/)
+    end
+
+    it 'returns Taro::None when optional field key is missing' do
+      field = described_class.new(name: :foo, type: S::StringType, null: false)
+      expect(field.value_for_input({})).to equal(Taro::None)
+    end
+
+    it 'returns default when optional field key is missing and default is set' do
+      field = described_class.new(name: :foo, type: S::StringType, null: false, default: 'fallback')
+      expect(field.value_for_input({})).to eq('fallback')
+    end
+
+    it 'defaults required to false' do
+      field = described_class.new(name: :foo, type: S::StringType, null: false)
+      expect(field.required).to eq(false)
+    end
+
+    it 'allows required: true with null: true (required but nullable)' do
+      field = described_class.new(name: :foo, type: S::StringType, null: true, required: true)
+      expect { field.value_for_input({}) }.to raise_error(Taro::InputError, /required/)
+      expect(field.value_for_input({ foo: nil })).to be_nil
+    end
+
+    it 'allows required: false with null: false (optional but non-nullable)' do
+      field = described_class.new(name: :foo, type: S::StringType, null: false)
+      expect(field.value_for_input({})).to equal(Taro::None)
+      expect { field.value_for_input({ foo: nil }) }.to raise_error(Taro::InputError)
+    end
+  end
 end

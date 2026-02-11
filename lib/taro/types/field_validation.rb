@@ -9,6 +9,13 @@ module Taro::Types::FieldValidation
 
   private
 
+  def validate_required_and_ok!(for_input)
+    return unless required
+
+    msg = 'field is required but key is missing'
+    for_input ? input_error(msg, nil) : response_error(msg, nil)
+  end
+
   def validate_null_and_ok?(value, for_input)
     return if null || !value.nil?
 

@@ -19,6 +19,31 @@ describe Taro::Types::FieldDef do
       expect { described_class.new name: :bar, type: 'String' }
         .to raise_error(Taro::Error, /null/)
     end
+
+    it 'raises with non-boolean required' do
+      expect { described_class.new name: :bar, type: 'String', null: false, required: 'yes' }
+        .to raise_error(Taro::ArgumentError, /required/)
+    end
+
+    it 'raises with required: true and a default' do
+      expect { described_class.new name: :bar, type: 'String', null: false, required: true, default: 'x' }
+        .to raise_error(Taro::ArgumentError, /required.*cannot be combined with a default/)
+    end
+
+    it 'accepts required: true' do
+      expect { described_class.new name: :bar, type: 'String', null: false, required: true }
+        .not_to raise_error
+    end
+
+    it 'accepts required: false' do
+      expect { described_class.new name: :bar, type: 'String', null: false, required: false }
+        .not_to raise_error
+    end
+
+    it 'accepts omitted required' do
+      expect { described_class.new name: :bar, type: 'String', null: false }
+        .not_to raise_error
+    end
   end
 
   describe '#==' do

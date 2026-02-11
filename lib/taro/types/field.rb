@@ -1,17 +1,22 @@
 require_relative 'field_validation'
 
-Taro::Types::Field = Data.define(:name, :type, :null, :method, :default, :enum, :defined_at, :desc, :deprecated) do
+Taro::Types::Field = Data.define(:name, :type, :null, :required, :method, :default, :enum, :defined_at, :desc, :deprecated) do
   include Taro::Types::FieldValidation
   include Taro::Types::Shared::Errors
   include Taro::Types::Shared::TypeClass
 
-  def initialize(name:, type:, null:, method: name, default: Taro::None, enum: nil, defined_at: nil, desc: nil, deprecated: nil)
+  def initialize(name:, type:, null:, required: false, method: name, default: Taro::None, enum: nil, defined_at: nil, desc: nil, deprecated: nil)
     enum = coerce_to_enum(enum)
-    super(name:, type:, null:, method:, default:, enum:, defined_at:, desc:, deprecated:)
+    super(name:, type:, null:, required:, method:, default:, enum:, defined_at:, desc:, deprecated:)
   end
 
   def value_for_input(object)
-    value = object[name] if object
+    unless object && key_present?(object, name)
+      validate_required_and_ok!(true)
+      return default if default_specified?
+      return Taro::None
+    end
+    value = object.key?(name) ? object[name] : object[name.to_s]
     value = coerce_value(value, true)
     validated_value(value)
   end
@@ -43,6 +48,10 @@ Taro::Types::Field = Data.define(:name, :type, :null, :method, :default, :enum, 
     test = Class.new(Taro::Types::EnumType) { arg.each { |v| value(v) } }
     test.raise_if_empty_enum
     enum
+  end
+
+  def key_present?(hash, key)
+    hash.key?(key) || hash.key?(key.to_s)
   end
 
   def retrieve_response_value(object, context, object_is_hash)

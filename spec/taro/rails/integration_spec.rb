@@ -28,7 +28,7 @@ describe 'Rails integration' do
       common_return code: 404, type: 'Boolean'
 
       api 'my api'
-      param :user, type: 'UserInputType', null: false
+      param :user, type: 'UserInputType', null: false, required: true
       returns type: 'UserResponseType', code: :ok
       def update
         render json: UserResponseType.render(name: @api_params[:user][:name].upcase),

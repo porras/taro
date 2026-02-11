@@ -7,7 +7,7 @@ describe Taro::Types::ObjectType do
   end
 
   it 'coerces input' do
-    expect(ExampleObjectType.new({ foo: 'FOO' }).coerce_input).to eq(foo: 'FOO', bar: nil)
+    expect(ExampleObjectType.new({ foo: 'FOO' }).coerce_input).to eq(foo: 'FOO')
   end
 
   it 'coerces response data' do

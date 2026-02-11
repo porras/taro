@@ -3,14 +3,14 @@ describe Taro::Export::OpenAPIv3 do
     stub_const('FailureType', Class.new(T::ObjectType) do
       self.deprecated = true
       field :message, type: 'String', null: true, deprecated: true
-      field :code, type: 'Integer', null: false
+      field :code, type: 'Integer', null: false, required: true
     end)
 
     update_decl = Taro::Rails::Declaration.new
     update_decl.add_info 'My endpoint description for PUT'
-    update_decl.add_param :id, type: 'Integer', enum: [1, 2, 3], null: false, desc: 'The ID'
+    update_decl.add_param :id, type: 'Integer', enum: [1, 2, 3], null: false, required: true, desc: 'The ID'
     update_decl.add_param :foo, type: 'String', null: true, deprecated: true
-    update_decl.add_param :bar, type: 'Boolean', null: false
+    update_decl.add_param :bar, type: 'Boolean', null: false, required: true
     update_decl.add_return type: 'Integer', code: 200, desc: 'okay'
     update_decl.add_return :errors, array_of: 'FailureType', code: 422, null: false, desc: 'bad'
     update_decl.add_return :errors, array_of: 'FailureType', code: 403, null: false
@@ -29,8 +29,8 @@ describe Taro::Export::OpenAPIv3 do
 
     show_decl = Taro::Rails::Declaration.new
     show_decl.add_info 'My endpoint description for GET'
-    show_decl.add_param :id, type: 'Integer', null: false
-    show_decl.add_param :utm_foo, type: 'String', null: false
+    show_decl.add_param :id, type: 'Integer', null: false, required: true
+    show_decl.add_param :utm_foo, type: 'String', null: false, required: true
     show_decl.add_return type: 'UUID', code: 200
     stub_declaration_routes(show_decl, mock_user_route(verb: 'GET', action: 'show'))
 
@@ -217,7 +217,7 @@ describe Taro::Export::OpenAPIv3 do
 
   it 'handles object fields' do
     stub_const('ThingType', Class.new(T::ObjectType) do
-      field :inner, type: 'String', null: false
+      field :inner, type: 'String', null: false, required: true
     end)
     field = F.new(type: ThingType, name: 'foo', null: false)
 
@@ -350,7 +350,7 @@ describe Taro::Export::OpenAPIv3 do
 
   it 'uses inline request body for polymorphic routes' do
     stub_const('InputType', Class.new(T::InputType) do
-      field :inner, type: 'String', null: false
+      field :inner, type: 'String', null: false, required: true
     end)
     expect(subject.request_body_schema(InputType, use_refs: false)).to eq(
       properties: { inner: { type: :string } },
